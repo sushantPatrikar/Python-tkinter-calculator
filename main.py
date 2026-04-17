@@ -3,27 +3,84 @@ from tkinter import *
 root = Tk()
 #button_9 = Button(label_key,text='9',height=3,width=5,font=('Helvetica','12'))
 #button_9.grid(row=0,column=0)
+
 class Calculator:
-    def click_button(self,numbers):
-        global operator
-        global var
+    
+    # I modified the function to prevent multiple decimal points from being entered
+    def click_button(self, numbers):
+        numbers = str(numbers)
+    # Block invalid operator sequences
+        if numbers in ['+', '-', '*', '/']:
+            if self.operator.endswith(('+', '-', '*', '/')):
+                return
+
+        # Prevent multiple leading zeros
+        if numbers == '0':
+            import re
+            parts = re.split(r'[\+\-\*/]', self.operator)
+            last_number = parts[-1] if parts else ""
+
+        # If the number segment starts with "0" and has no decimal, block more zeros
+            if last_number.startswith("0") and "." not in last_number:
+                return
+
+
+        if numbers == '.':
+            import re
+            parts = re.split(r'[\+\-\*/]', self.operator)
+            last_number = parts[-1] if parts else ""
+
+            if '.' in last_number:
+                return
+
         self.operator = self.operator + str(numbers)
         self.var.set(self.operator)
+
 
     def clear(self):
         self.entry.delete(0,END)
         self.operator =""
 
+    # my plus/minus function
+    def toggle_sign(self):
+        current = self.entry.get()
+        if current.startswith('-'):
+            new_value = current[1:]
+        else:
+            new_value = '-' + current
+        self.operator = new_value
+        self.var.set(new_value)
+
+    # my square root function
+    def sqrt(self):
+        try:
+            value = float(self.entry.get())
+            if value < 0:
+                self.var.set("Error")
+                self.operator = ""
+            else:
+                result = value ** 0.5
+                self.var.set(result)
+                self.operator = str(result)
+        except:
+            self.var.set("Error")
+            self.operator = ""
+
     ''' def delete(self):
         self.operator = str(self.entry.delete(len(self.entry.get())-1))
     '''
 
-
+    #replaced eval with a safe version
     def evaluate(self):
-        self.answer =eval(self.entry.get())
-        self.var.set(self.answer)
-        self.operator = str(self.answer)
-
+        try:
+            expression = self.entry.get()
+            result = eval(expression, {"__builtins__": None}, {})
+            self.var.set(result)
+            self.operator = str(result)
+        except:
+            self.var.set("Error")
+            self.operator = ""
+            
     def __init__(self,master):
 
         self.operator = ""
@@ -142,6 +199,20 @@ class Calculator:
         button_rbrace = Button(label_rbrace, text=')', font=('Helvetica', '16'), height=1, width=3,
                                command=lambda: self.click_button(')'),bg='black',fg='cyan')
         button_rbrace.pack()
+
+        # I added a plus/minus button
+        label_pm = Label(label_fkey, bg='black')
+        label_pm.grid(row=4, column=1, sticky=E, pady=10)
+        button_pm = Button(label_pm, text='±', font=('Helvetica', '16'), height=1, width=3, command=self.toggle_sign, bg='black', fg='cyan')
+        button_pm.pack()
+
+        # I added a square root button
+        label_sqrt = Label(label_fkey, bg='black')
+        label_sqrt.grid(row=4, column=0, sticky=W, pady=10)
+        button_sqrt = Button(label_sqrt, text='√', font=('Helvetica', '16'),
+                             height=1, width=3, command=self.sqrt,
+                             bg='black', fg='cyan')
+        button_sqrt.pack()
 
 c = Calculator(root)
 root.title("Sushant\'s Calculator")
